@@ -1,0 +1,111 @@
+{% extends "inventory/base.html" %}
+{% load humanize %}
+{% block title %}Stock levels{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">INVENTORY CONTROL</p>
+        <h1>Stock levels</h1>
+        <p class="muted">Review quantities, spot low stock, and record stock changes.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'product_create' %}">＋ <span>Add a product</span></a>
+</div>
+
+<section class="stats-grid" aria-label="Stock summary">
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon icon-lilac">▤</span><span class="stat-caption">CATALOG</span></div>
+        <strong>{{ total_products|intcomma }}</strong>
+        <span class="stat-label">Tracked products</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon icon-mint">▦</span><span class="stat-caption">ON HAND</span></div>
+        <strong>{{ total_items|intcomma }}</strong>
+        <span class="stat-label">Total units</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon icon-yellow">!</span><span class="stat-caption">NEEDS ATTENTION</span></div>
+        <strong>{{ low_stock_count|intcomma }}</strong>
+        <span class="stat-label">Low stock ({{ low_stock_threshold }} or fewer)</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon icon-peach">↗</span><span class="stat-caption">ACTIVITY</span></div>
+        <strong>{{ movement_count|intcomma }}</strong>
+        <span class="stat-label">Recorded adjustments</span>
+    </article>
+</section>
+
+<section class="panel movement-panel">
+    <div class="panel-heading">
+        <div><h2>Stock count</h2><p class="muted">Current quantity and status for each product</p></div>
+        <a class="text-link" href="{% url 'product_list' %}">Manage products →</a>
+    </div>
+    {% if products %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>QUANTITY</th><th>STATUS</th><th>UPDATED</th><th>ACTION</th></tr></thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td><a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></td>
+                    <td class="muted">{{ product.category.name }}</td>
+                    <td><span class="stock-pill {% if product.stock_quantity <= low_stock_threshold %}stock-low{% else %}stock-ok{% endif %}">{{ product.stock_quantity|intcomma }}</span></td>
+                    <td>
+                        {% if not product.is_active %}
+                        <span class="status-pill status-inactive">Inactive</span>
+                        {% elif product.stock_quantity <= low_stock_threshold %}
+                        <span class="stock-pill stock-low">Low stock</span>
+                        {% else %}
+                        <span class="status-pill status-active">In stock</span>
+                        {% endif %}
+                    </td>
+                    <td class="muted">{{ product.stock_updated_at|date:"M j, Y · H:i"|default:"—" }}</td>
+                    <td class="stock-action-cell">
+                        {% if product.stock_quantity > 0 %}
+                        <form class="stock-reduction-form" method="post" action="{% url 'reduce_stock' product.pk %}">
+                            {% csrf_token %}
+                            <label class="sr-only" for="reduce-quantity-{{ product.pk }}">Quantity to remove from {{ product.name }}</label>
+                            <input class="form-control stock-reduction-input" id="reduce-quantity-{{ product.pk }}" type="number" name="quantity" min="1" max="{{ product.stock_quantity }}" required>
+                            <button class="button button-secondary button-small" type="submit">Remove</button>
+                        </form>
+                        {% else %}
+                        <span class="muted">Out of stock</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon">▦</span><strong>No products to count</strong><p>Add a product to start tracking stock.</p><a class="text-link" href="{% url 'product_create' %}">Add a product →</a></div>
+    {% endif %}
+</section>
+
+<section class="panel movement-panel stock-activity-panel">
+    <div class="panel-heading">
+        <div><h2>Recent stock activity</h2><p class="muted">Latest recorded additions and removals</p></div>
+    </div>
+    {% if recent_movements %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>DATE</th><th>PRODUCT</th><th>TYPE</th><th>CHANGE</th><th>BEFORE</th><th>AFTER</th><th>REASON</th></tr></thead>
+            <tbody>
+                {% for movement in recent_movements %}
+                <tr>
+                    <td class="muted">{{ movement.created_at|date:"M j, Y · H:i" }}</td>
+                    <td><a class="product-name" href="{% url 'product_detail' movement.product_id.pk %}">{{ movement.product_id.name }}</a></td>
+                    <td><span class="status-pill {% if movement.movement_type == 'addition' %}status-active{% else %}status-inactive{% endif %}">{{ movement.get_movement_type_display }}</span></td>
+                    <td class="{% if movement.movement_type == 'addition' %}positive{% else %}negative{% endif %}">{% if movement.movement_type == 'addition' %}+{% else %}−{% endif %}{{ movement.quantity|intcomma }}</td>
+                    <td>{{ movement.quantity_before|intcomma }}</td>
+                    <td>{{ movement.quantity_after|intcomma }}</td>
+                    <td class="muted">{{ movement.reason|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state compact"><span class="empty-icon">↗</span><strong>No stock activity yet</strong><p>Adjust a product’s quantity to start an audit trail.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

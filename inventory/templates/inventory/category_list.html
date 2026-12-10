@@ -1,0 +1,39 @@
+{% extends "inventory/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR CATALOG</p>
+        <h1>Categories</h1>
+        <p class="muted">Organize products before adding them to your inventory.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'category_create' %}">＋ <span>Add category</span></a>
+</div>
+
+<section class="panel">
+    {% if categories %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>CATEGORY</th><th>DESCRIPTION</th><th>PRODUCTS</th><th>CREATED</th></tr></thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td><span class="product-name">{{ category.name }}</span></td>
+                    <td class="muted">{{ category.description|default:"—" }}</td>
+                    <td>{{ category.product_count }}</td>
+                    <td class="muted">{{ category.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">▧</span>
+        <strong>No categories yet</strong>
+        <p>Create a category first, then assign products to it.</p>
+        <a class="button button-primary" href="{% url 'category_create' %}">＋ Add your first category</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

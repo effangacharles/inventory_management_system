@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: inventory-management
+    runtime: python
+    buildCommand: bash build.sh
+    startCommand: gunicorn inventory_system.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /account/login/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: inventory_system.settings
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: DATABASE_URL
+        sync: false

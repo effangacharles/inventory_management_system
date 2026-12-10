@@ -1,0 +1,25 @@
+{% extends "account/base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <div class="auth-heading">
+        <p class="eyebrow">GET STARTED</p>
+        <h1>Create your account</h1>
+        <p class="muted">Set up an account to access your inventory workspace.</p>
+    </div>
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        {% endfor %}
+        <button class="button button-primary button-full" type="submit">Create account</button>
+    </form>
+    <p class="auth-footer">Already have an account? <a class="text-link" href="{% url 'account:login' %}">Sign in</a></p>
+</section>
+{% endblock %}
