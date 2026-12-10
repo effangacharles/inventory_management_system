@@ -64,12 +64,6 @@ if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(
         f"https://{RENDER_EXTERNAL_HOSTNAME}"
     )
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
-if not DEBUG and not ALLOWED_HOSTS:
-    raise ImproperlyConfigured("Set ALLOWED_HOSTS when DEBUG is disabled.")
-if not DEBUG and not DATABASE_URL:
-    raise ImproperlyConfigured("Set DATABASE_URL to a persistent production database.")
 
 
 # Application definition
