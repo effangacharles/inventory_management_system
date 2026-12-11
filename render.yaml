@@ -3,7 +3,7 @@ services:
     name: inventory-management
     runtime: python
     buildCommand: bash build.sh
-    startCommand: gunicorn inventory_system.wsgi:application --bind 0.0.0.0:$PORT
+    startCommand: python manage.py migrate --noinput && exec gunicorn inventory_system.wsgi:application --bind 0.0.0.0:$PORT
     healthCheckPath: /account/login/
     envVars:
       - key: DJANGO_SETTINGS_MODULE
