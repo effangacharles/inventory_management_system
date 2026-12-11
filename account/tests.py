@@ -202,6 +202,42 @@ class AccountViewsTests(TestCase):
             UserProfile.Role.STAFF,
         )
 
+    @override_settings(SECURE_SSL_REDIRECT=False)
+    def test_registration_accepts_six_character_numeric_password(self):
+        response = self.client.post(
+            reverse("account:register"),
+            {
+                "username": "numeric-password",
+                "first_name": "Numeric",
+                "last_name": "Password",
+                "email": "numeric-password@example.com",
+                "password1": "123456",
+                "password2": "123456",
+            },
+        )
+
+        self.assertRedirects(response, reverse("account:login"))
+        user = User.objects.get(username="numeric-password")
+        self.assertTrue(user.check_password("123456"))
+
+    @override_settings(SECURE_SSL_REDIRECT=False)
+    def test_registration_rejects_password_shorter_than_six_characters(self):
+        response = self.client.post(
+            reverse("account:register"),
+            {
+                "username": "short-password",
+                "first_name": "Short",
+                "last_name": "Password",
+                "email": "short-password@example.com",
+                "password1": "12345",
+                "password2": "12345",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "at least 6 characters")
+        self.assertFalse(User.objects.filter(username="short-password").exists())
+
     def test_profile_can_be_updated(self):
         self.client.force_login(self.user)
 
